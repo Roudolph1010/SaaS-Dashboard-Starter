@@ -61,7 +61,11 @@ async function main() {
 
   // Create admin user
   console.log("Creating admin user...")
-  const adminPassword = await bcrypt.hash("admin123", 10)
+  const adminPlainPassword = process.env.SEED_ADMIN_PASSWORD
+  if (!adminPlainPassword) {
+    throw new Error("SEED_ADMIN_PASSWORD is required for seeding the admin user")
+  }
+  const adminPassword = await bcrypt.hash(adminPlainPassword, 10)
   const admin = await prisma.user.upsert({
     where: { email: "admin@example.com" },
     update: {},
@@ -75,7 +79,11 @@ async function main() {
 
   // Create demo users
   console.log("Creating demo users...")
-  const demoPassword = await bcrypt.hash("demo123", 10)
+  const demoPlainPassword = process.env.SEED_DEMO_PASSWORD
+  if (!demoPlainPassword) {
+    throw new Error("SEED_DEMO_PASSWORD is required for seeding demo users")
+  }
+  const demoPassword = await bcrypt.hash(demoPlainPassword, 10)
   const demoUsers = []
 
   for (let i = 1; i <= 50; i++) {
@@ -457,10 +465,6 @@ async function main() {
   }
 
   console.log("Seed completed successfully!")
-  console.log("")
-  console.log("Default credentials:")
-  console.log("  Admin: admin@example.com / admin123")
-  console.log("  Demo users: user1@example.com to user50@example.com / demo123")
 }
 
 main()
